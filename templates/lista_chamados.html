@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Chamados - TI</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        h1, h2 { text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        form { display: inline-block; }
+        select, button { padding: 5px; }
+        .filtros { margin-bottom: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Painel de Controle de Chamados</h1>
+    
+    <div class="filtros">
+        <h2>Filtrar por Status</h2>
+        <a href="/chamados?status=todos">Todos</a> |
+        <a href="/chamados?status=Aberto">Abertos</a> |
+        <a href="/chamados?status=Em Andamento">Em Andamento</a> |
+        <a href="/chamados?status=Resolvido">Resolvidos</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Descrição</th>
+                <th>Relator</th>
+                <th>Data</th>
+                <th>Status Atual</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chamado in chamados %}
+            <tr>
+                <td>{{ chamado['id'] }}</td>
+                <td>{{ chamado['titulo'] }}</td>
+                <td>{{ chamado['descricao'] }}</td>
+                <td>{{ chamado['usuario_relator'] }}</td>
+                <td>{{ chamado['data_criacao'] }}</td>
+                <td><b>{{ chamado['status'] }}</b></td>
+                <td>
+                    <form action="/atualizar_status/{{ chamado['id'] }}" method="POST">
+                        <select name="status">
+                            <option value="Aberto" {% if chamado['status'] == 'Aberto' %}selected{% endif %}>Aberto</option>
+                            <option value="Em Andamento" {% if chamado['status'] == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
+                            <option value="Resolvido" {% if chamado['status'] == 'Resolvido' %}selected{% endif %}>Resolvido</option>
+                        </select>
+                        <button type="submit">Atualizar</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Nenhum chamado encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
